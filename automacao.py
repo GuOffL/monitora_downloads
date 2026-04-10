@@ -85,6 +85,7 @@ def limpar_pastas():
 # ============================================================
 from watchdog.events import FileSystemEventHandler
 import shutil
+import threading
 
 class DHandler(FileSystemEventHandler):
     
@@ -92,13 +93,13 @@ class DHandler(FileSystemEventHandler):
         if event.is_directory: return
         origem = Path(str(event.src_path))
         logging.debug(f"Criado: {origem}")
-        self.mover(origem)
-        
+        threading.Thread(target=self.mover, args=(origem,), daemon=True).start()        
+
     def on_moved(self, event):
         if event.is_directory: return
         origem = Path(str(event.dest_path))
         logging.debug(f"Renomeado para: {origem}")
-        self.mover(origem)
+        threading.Thread(target=self.mover, args=(origem,), daemon=True).start()
     
     def mover(self, origem):
         extensao = origem.suffix.lower()
@@ -139,7 +140,7 @@ import schedule
 
 if __name__ == "__main__":
     
-    schedule.every().day.at("12:00").do(limpar_pastas)
+    schedule.every().day.at("11:50").do(limpar_pastas)
 
     observer = Observer()
     observer.schedule(DHandler(), path=str(PASTA_MONITORADA), recursive=True)
